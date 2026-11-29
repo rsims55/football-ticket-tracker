@@ -28,33 +28,33 @@
   "model_train": {
     "detail": "CatBoost training complete for 2026",
     "extra": {
-      "gap_pct_mae": 0.22158127305159514,
-      "gap_pct_rmse": 0.2633560402699432,
-      "gap_pct_within_0p05": 0.11881588083065076,
-      "n_test_price": 475290.0,
-      "n_train_price": 430981.0,
-      "price_mae": 14.222216208956425,
-      "price_mae_$0\u201320": 9.090348120408432,
-      "price_mae_$100\u2013200": 42.8016461175471,
-      "price_mae_$200\u2013inf": NaN,
-      "price_mae_$20\u201350": 12.753532376114043,
-      "price_mae_$50\u2013100": 38.06062711131043,
-      "price_rmse": 31.29231743308372,
-      "price_within_5pct": 0.06501714742578216,
-      "rows_total_used": 1061678.0,
+      "gap_pct_mae": 0.20684010095243263,
+      "gap_pct_rmse": 0.2449508427435101,
+      "gap_pct_within_0p05": 0.1305227741307125,
+      "n_test_price": 474354.0,
+      "n_train_price": 432004.0,
+      "price_mae": 14.338235163553072,
+      "price_mae_$0\u201320": 8.472641667198063,
+      "price_mae_$100\u2013200": 46.38416156184222,
+      "price_mae_$200\u2013inf": 115.13449898180272,
+      "price_mae_$20\u201350": 14.121521463218183,
+      "price_mae_$50\u2013100": 38.1484948880939,
+      "price_rmse": 33.35302146680957,
+      "price_within_5pct": 0.07437905024517555,
+      "rows_total_used": 1061708.0,
       "year": 2026.0
     },
     "status": "success",
-    "updated_at": "2026-11-28 19:01:35"
+    "updated_at": "2026-11-29 06:56:44"
   },
   "predict_price": {
-    "detail": "67 predictions generated for 2026",
+    "detail": "61 predictions generated for 2026",
     "extra": {
-      "n_predicted": 67,
-      "n_skipped": 843
+      "n_predicted": 61,
+      "n_skipped": 853
     },
     "status": "success",
-    "updated_at": "2026-11-28 19:11:17"
+    "updated_at": "2026-11-29 07:06:22"
   },
   "weekly_report": {
     "detail": "Weekly report generated: reports\\weekly\\2026-11-25\\weekly_report_2026-11-25.md",
