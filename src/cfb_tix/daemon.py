@@ -299,9 +299,230 @@ def _git_sync_push_only(repo: Path, label: str) -> None:
     try:
         _run_git(["push"], cwd=repo, check=True)
         logging.info("[%s] Pushed %d commit(s).", label, ahead)
+        _record_push_success(label)
     except Exception as e:
-        logging.exception("[%s] Push failed: %s", label, e)
-        notify("CFB-Tix sync failed", "git push failed — see daemon log.")
+        logging.error("[%s] Push failed: %s", label, e)
+        _record_push_failure(label, str(e))
+
+
+# Failure alert throttling
+#
+# Each failed push used to pop its own message box. During a network outage
+# (e.g. "Could not resolve host: github.com", Nov 12-20 2026) that meant ~40
+# popups a day -- while the scraper failures that actually lost data went
+# unreported. Now every alert source (git push, each pipeline job) goes
+# through one keyed throttle:
+#   - stay quiet until the problem has persisted (network errors: _NETWORK_GRACE;
+#     job failures: 2 consecutive failed runs) so one-off blips don't alert
+#   - then at most one alert per _REALERT_EVERY per key while it keeps failing
+#   - one "recovered" notice once it works again, if we alerted
+
+import threading as _threading
+
+_NETWORK_ERROR_MARKERS = (
+    "could not resolve host",
+    "failed to connect",
+    "could not connect to server",
+    "timed out",
+    "connection reset",
+    "connection was reset",
+    "network is unreachable",
+    "ssl_connect",
+    "unable to access",
+    "nameresolutionerror",
+    "getaddrinfo failed",
+    "max retries exceeded",
+)
+_NETWORK_GRACE = datetime.timedelta(hours=2)
+_REALERT_EVERY = datetime.timedelta(hours=12)
+
+_alert_lock = _threading.Lock()
+_alert_state: dict[str, dict] = {}
+
+
+def _is_network_error(err: str) -> bool:
+    low = err.lower()
+    return any(m in low for m in _NETWORK_ERROR_MARKERS)
+
+
+def _record_failure(key: str, title: str, describe, err: str, min_failures: int = 1) -> None:
+    """Record a failure for `key`; notify only if it has persisted and we
+    haven't alerted for it recently. `describe(failures, hours, network)`
+    builds the popup text."""
+    now = datetime.datetime.now()
+    network = _is_network_error(err)
+    with _alert_lock:
+        st = _alert_state.setdefault(
+            key, {"first_failure": None, "last_alert": None, "failures": 0}
+        )
+        if st["first_failure"] is None:
+            st["first_failure"] = now
+        st["failures"] += 1
+        failing_for = now - st["first_failure"]
+        failures = st["failures"]
+
+        if failures < min_failures:
+            return
+        if network and failing_for < _NETWORK_GRACE:
+            return  # likely a transient blip; stay quiet
+        if st["last_alert"] is not None and now - st["last_alert"] < _REALERT_EVERY:
+            return  # already alerted for this outage recently
+        st["last_alert"] = now
+
+    msg = describe(failures, failing_for.total_seconds() / 3600, network)
+    notify(title, msg + "\nYou won't be alerted about this again for 12h.")
+
+
+def _record_success(key: str, title: str, msg: str) -> None:
+    with _alert_lock:
+        st = _alert_state.pop(key, None)
+    if not st:
+        return
+    logging.info("[%s] Recovered after %d failed attempt(s).", key, st["failures"])
+    if st["last_alert"] is not None:
+        notify(title, msg)
+
+
+def _record_push_failure(label: str, err: str) -> None:
+    def describe(failures: int, hours: float, network: bool) -> str:
+        if network:
+            return (
+                f"Can't reach GitHub (network/DNS) — {failures} push attempt(s) "
+                f"failed over {hours:.1f}h.\nCommits are saved locally and will "
+                "push automatically once the connection is back."
+            )
+        return (
+            f"git push failed ({label}) — {failures} attempt(s) over {hours:.1f}h."
+            "\nSee daemon log."
+        )
+
+    _record_failure("git_push", "CFB-Tix sync failed", describe, err)
+
+
+def _record_push_success(label: str) -> None:
+    _record_success("git_push", "CFB-Tix sync recovered", "git push is working again.")
+
+
+# Scripts that record their outcome in data/permanent/pipeline_status.json
+# (via utils.status.write_status). For these, a "failed" status written during
+# the run counts as a failure even if the process exited 0 -- e.g.
+# daily_snapshot.py exits cleanly with "No snapshot CSV produced." when it
+# can't reach the ticket site.
+_SCRIPT_STATUS_KEYS = {
+    "daily_snapshot.py": "daily_snapshot",
+    "weekly_update.py": "weekly_update",
+    "train_catboost_min.py": "model_train",
+    "predict_price.py": "predict_price",
+}
+
+
+def _script_failure(script_rel: str, cwd: Path, started: datetime.datetime, rc: int) -> str | None:
+    """Return a failure description for this run, or None if it succeeded."""
+    if rc != 0:
+        return f"exited with code {rc}"
+    key = _SCRIPT_STATUS_KEYS.get(Path(script_rel).name)
+    if not key:
+        return None
+    try:
+        import json
+        status_path = cwd / "data" / "permanent" / "pipeline_status.json"
+        entry = json.loads(status_path.read_text(encoding="utf-8")).get(key) or {}
+        updated = datetime.datetime.strptime(entry.get("updated_at", ""), "%Y-%m-%d %H:%M:%S")
+    except Exception:
+        return None  # can't tell; don't raise false alarms
+    if updated < started.replace(microsecond=0):
+        return None  # status not written by this run
+    if entry.get("status") == "failed":
+        return str(entry.get("detail") or "status: failed")
+    return None
+
+
+def _record_job_result(script_rel: str, failure: str | None) -> None:
+    name = Path(script_rel).stem
+    key = f"job:{name}"
+    if failure is None:
+        _record_success(key, f"CFB-Tix {name} recovered", f"{name} is running successfully again.")
+        return
+    logging.error("[%s] Job failed: %s", name, failure)
+
+    def describe(failures: int, hours: float, network: bool) -> str:
+        cause = "Network/DNS problem — can't reach the internet.\n" if network else ""
+        return (
+            f"{name} has failed {failures} run(s) in a row over {hours:.1f}h.\n"
+            f"{cause}Last error: {failure[:200]}"
+        )
+
+    _record_failure(key, f"CFB-Tix {name} failing", describe, failure, min_failures=2)
+
+    # Offline? Queue the job to re-run once the connection is back. Checked
+    # directly because scripts often swallow the network cause (daily_snapshot
+    # just reports "No snapshot CSV produced.").
+    catchup = _CATCHUP_JOBS.get(Path(script_rel).name)
+    if catchup and (_is_network_error(failure) or not _internet_ok()):
+        with _catchup_lock:
+            if catchup[1] not in _pending_catchup:
+                logging.warning("[catchup] Offline — %s queued to re-run on reconnect.", catchup[1])
+            _pending_catchup[catchup[1]] = catchup[0]
+
+
+# Catch-up after reconnect
+#
+# Script that failed -> (run order, job function to re-run). A failed near-term
+# scrape queues the full daily snapshot (a superset). Each job is queued at most
+# once no matter how many runs failed, so a long outage = one catch-up pass.
+_CATCHUP_JOBS = {
+    "weekly_update.py": (0, "job_weekly_update"),
+    "daily_snapshot.py": (1, "job_daily_snapshot"),
+    "train_catboost_min.py": (2, "job_train_model"),
+    "predict_price.py": (2, "job_train_model"),
+    "evaluate_predictions.py": (3, "job_evaluate_predictions"),
+}
+_catchup_lock = _threading.Lock()
+_pending_catchup: dict[str, int] = {}
+
+# One lock per script so a catch-up run never overlaps a scheduled run of the
+# same script (they'd both rewrite the same CSVs).
+_script_locks: dict[str, _threading.Lock] = {}
+_script_locks_guard = _threading.Lock()
+
+
+def _script_lock(script_rel: str) -> _threading.Lock:
+    with _script_locks_guard:
+        return _script_locks.setdefault(Path(script_rel).name, _threading.Lock())
+
+
+def _internet_ok(timeout: float = 5.0) -> bool:
+    import socket
+    for host in ("github.com", "www.google.com"):
+        try:
+            socket.create_connection((host, 443), timeout=timeout).close()
+            return True
+        except OSError:
+            continue
+    return False
+
+
+def job_catchup_watch(paths: Paths) -> None:
+    """Every few minutes: if jobs are waiting on the network and it's back, run them."""
+    with _catchup_lock:
+        if not _pending_catchup:
+            return
+    if not _internet_ok():
+        return
+    with _catchup_lock:
+        pending = sorted(_pending_catchup.items(), key=lambda kv: kv[1])
+        _pending_catchup.clear()
+    names = [n for n, _ in pending]
+    logging.info("[catchup] Connection restored — re-running: %s", ", ".join(names))
+    for name, _ in pending:
+        if name == "job_daily_snapshot" and _script_lock("daily_snapshot.py").locked():
+            logging.info("[catchup] %s skipped — a scrape is already running.", name)
+            continue
+        try:
+            globals()[name](paths)
+        except Exception:
+            logging.exception("[catchup] %s failed", name)
+    logging.info("[catchup] Done.")
 
 
 # Child env
@@ -334,12 +555,18 @@ def run_py_script(script_rel: str, cwd: Path, env: Optional[dict] = None) -> int
     cmd = [sys.executable, str(script)]
     logging.info("Running: %s", " ".join(cmd))
     try:
-        cp = subprocess.run(cmd, cwd=str(cwd), env=env or os.environ.copy())
-        return cp.returncode
+        with _script_lock(script_rel):
+            started = datetime.datetime.now()
+            cp = subprocess.run(cmd, cwd=str(cwd), env=env or os.environ.copy())
     except Exception as e:
         logging.exception("Error running %s: %s", script_rel, e)
         notify("CFB-Tix job failed", f"{script_rel}\n{e}")
         return 1
+    try:
+        _record_job_result(script_rel, _script_failure(script_rel, cwd, started, cp.returncode))
+    except Exception:
+        logging.exception("[%s] failure check errored", script_rel)
+    return cp.returncode
 
 
 # Sync orchestration (push-only; optional release sync guarded)
@@ -757,6 +984,15 @@ def schedule_all(sched: BackgroundScheduler, paths: Paths) -> None:
         CronTrigger(month=5, day=1, hour=5, minute=0, timezone=TZ),
         id="job_annual_setup",
         name="job_annual_setup",
+        replace_existing=True,
+    )
+
+    # Every 5 min: re-run jobs that failed while offline, once the network is back
+    sched.add_job(
+        lambda: job_catchup_watch(paths),
+        CronTrigger(minute="*/5", timezone=TZ),
+        id="job_catchup_watch",
+        name="job_catchup_watch",
         replace_existing=True,
     )
 
