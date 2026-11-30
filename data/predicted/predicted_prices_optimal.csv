@@ -1,41 +1,11 @@
 event_id,homeTeam,awayTeam,startDateEastern,week,homeConference,awayConference,predicted_lowest_price,optimal_purchase_date,optimal_purchase_time,optimal_source,observed_lowest_price_num,observed_lowest_dt
-7707557.0,UCLA Bruins,USC Trojans,2026-11-28 20:30:00,13.0,Big Ten,Big Ten,215.0,2026-11-28,19:30,catboost,93.0,2026-05-21T23:15:29
-7707580.0,Rutgers Scarlet Knights,Michigan State Spartans,2026-11-28 21:15:00,13.0,Big Ten,Big Ten,18.16,2026-11-28,20:15,catboost,12.0,2026-11-27T13:39:03
-7624701.0,Georgia Bulldogs,Georgia Tech Yellow Jackets,2026-11-28 20:30:00,13.0,SEC,ACC,111.55,2026-11-28,19:30,catboost,59.0,2026-11-05T13:34:36
-7648040.0,Virginia Tech Hokies,Virginia Cavaliers,2026-11-28 20:00:00,13.0,ACC,ACC,60.97,2026-11-28,19:00,catboost,57.0,2026-11-27T17:46:11
-7620963.0,Missouri Tigers,Oklahoma Sooners,2026-11-28 21:15:00,13.0,SEC,SEC,23.56,2026-11-28,20:15,catboost,18.0,2026-11-27T16:55:30
-7707320.0,Indiana Hoosiers,Purdue Boilermakers,2026-11-29 00:00:00,13.0,Big Ten,Big Ten,52.58,2026-11-28,23:00,catboost,50.0,2026-11-28T09:54:45
-7704536.0,Wake Forest Demon Deacons,Duke Blue Devils,2026-11-28 20:30:00,13.0,ACC,ACC,74.27,2026-11-28,19:30,catboost,11.0,2026-09-08T20:28:41
-7693188.0,Oklahoma State Cowboys,Kansas Jayhawks,2026-11-28 23:15:00,13.0,Big 12,Big 12,31.76,2026-11-28,22:15,catboost,34.0,2026-11-28T15:13:20
-7792114.0,UNLV Rebels,Nevada Wolf Pack,2026-11-29 02:00:00,13.0,Mountain West,Mountain West,43.69,2026-11-29,01:00,catboost,39.0,2026-11-27T09:27:25
-7601427.0,Clemson Tigers,South Carolina Gamecocks,2026-11-28 20:00:00,13.0,ACC,SEC,99.0,2026-11-28,19:00,catboost,60.0,2026-11-25T14:28:34
-7620847.0,Alabama Crimson Tide,Auburn Tigers,2026-11-29 00:30:00,13.0,SEC,SEC,264.87,2026-11-28,23:30,catboost,150.0,2026-11-20T21:30:58
-7693040.0,Arizona Wildcats,Arizona State Sun Devils,2026-11-29 02:00:00,13.0,Big 12,Big 12,89.0,2026-11-29,01:00,catboost,44.0,2026-08-06T07:00:15
-7707331.0,Oregon Ducks,Washington Huskies,2026-11-29 00:30:00,13.0,Big Ten,Big Ten,51.34,2026-11-28,23:30,catboost,35.0,2026-11-04T15:29:41
-7693029.0,Houston Cougars,Baylor Bears,2026-11-29 02:30:00,13.0,Big 12,Big 12,23.39,2026-11-29,01:30,catboost,21.0,2026-11-28T03:54:55
-7764947.0,South Florida Bulls,Tulane Green Wave,2026-11-28 20:30:00,13.0,American Athletic,American Athletic,13.68,2026-11-28,19:30,catboost,4.0,2026-11-25T10:15:33
-7792129.0,Northern Illinois Huskies,UTEP Miners,2026-11-28 20:30:00,13.0,Mountain West,Mountain West,47.0,2026-11-28,19:30,catboost,23.0,2026-09-30T19:12:36
-7764931.0,North Texas Mean Green,UAB Blazers,2026-11-28 21:00:00,13.0,American Athletic,American Athletic,7.16,2026-11-28,20:00,catboost,5.0,2026-11-24T13:50:48
-7692967.0,BYU Cougars,Cincinnati Bearcats,2026-11-28 20:30:00,13.0,Big 12,Big 12,61.78,2026-11-28,19:30,catboost,58.0,2026-11-25T17:22:16
-7704561.0,California Golden Bears,Pittsburgh Panthers,2026-11-29 00:30:00,13.0,ACC,ACC,6.76,2026-11-28,23:30,catboost,6.0,2026-11-27T20:50:33
-7707587.0,Maryland Terrapins,Penn State Nittany Lions,2026-11-28 20:30:00,13.0,Big Ten,Big Ten,29.22,2026-11-28,19:30,catboost,12.0,2026-11-26T19:42:05
-7704595.0,Stanford Cardinal,Southern Methodist (SMU) Mustangs,2026-11-28 20:30:00,13.0,ACC,ACC,16.03,2026-11-28,19:30,catboost,4.0,2026-11-23T16:27:22
-7620994.0,Vanderbilt Commodores,Tennessee Volunteers,2026-11-29 00:00:00,13.0,SEC,SEC,235.77,2026-11-28,23:00,catboost,131.0,2026-04-20T16:07:25
-7808183.0,Arkansas State Red Wolves,Troy Trojans,2026-11-28 20:00:00,13.0,Sun Belt,Sun Belt,16.16,2026-11-28,19:00,catboost,12.0,2026-11-22T14:43:31
 7636266.0,Navy Midshipmen,Army West Point Black Knights,2026-12-12 20:00:00,15.0,American Athletic,FBS Independents,135.4,2026-11-30,13:00,catboost,53.0,2026-11-20T13:59:43
-7828947.0,Bowling Green State Falcons,UMass Minutemen,2026-11-28 20:30:00,13.0,Mid-American,Mid-American,7.69,2026-11-28,19:30,catboost,6.0,2026-11-22T21:25:13
-7803326.0,Delaware Blue Hens,Jacksonville State Gamecocks,2026-11-28 20:30:00,13.0,CAA,Conference USA,19.02,2026-11-28,19:30,catboost,8.0,2026-11-20T13:59:43
-7643287.0,Hawaii Rainbow Warriors,Sacramento State Hornets,2026-11-29 04:00:00,13.0,Mountain West,Big Sky,17.81,2026-11-29,03:00,catboost,19.0,2026-11-28T17:53:42
-7703872.0,Miami Hurricanes,Wake Forest Demon Deacons,2026-12-05 17:00:00,14.0,ACC,ACC,109.48,2026-11-29,22:00,catboost,114.0,2026-11-25T10:15:33
-8385132.0,Liberty Flames,Jacksonville State Gamecocks,2026-12-05 00:00:00,,Conference USA,Conference USA,32.95,2026-11-29,23:00,catboost,43.0,2026-11-25T19:39:26
-8372818.0,Boise State Broncos,San Diego State Aztecs,2026-12-05 01:00:00,,Pac-12,Pac-12,38.69,2026-11-30,06:00,catboost,40.0,2026-11-28T09:54:45
-7734924.0,Fresno State Bulldogs,Oregon State Beavers,2026-11-29 03:00:00,13.0,Pac-12,Pac-12,5.06,2026-11-29,02:00,catboost,6.0,2026-11-28T17:53:42
-7734928.0,Utah State Aggies,Texas State Bobcats,2026-11-29 02:30:00,13.0,Pac-12,Pac-12,3.41,2026-11-29,01:30,catboost,4.0,2026-11-28T15:13:20
-7734926.0,Colorado State Rams,Boise State Broncos,2026-11-28 23:00:00,13.0,Pac-12,Pac-12,5.23,2026-11-28,22:00,catboost,6.0,2026-11-28T11:39:01
-7734922.0,Washington State Cougars,San Diego State Aztecs,2026-11-28 23:30:00,13.0,Pac-12,Pac-12,3.48,2026-11-28,22:30,catboost,4.0,2026-11-27T16:55:30
-7615285.0,Utah Utes,Texas Tech Red Raiders,2026-12-04 00:00:00,,Big 12,Big 12,175.66,2026-12-01,11:00,catboost,185.0,2026-11-28T17:53:42
-7615374.0,Georgia Bulldogs,Texas Longhorns,2026-12-05 00:00:00,,SEC,SEC,184.64,2026-11-29,23:00,catboost,286.0,2026-11-29T07:18:46
-7615371.0,UCLA Bruins,Indiana Hoosiers,2026-12-05 00:00:00,14.0,Big Ten,Big Ten,145.27,2026-11-29,23:00,catboost,166.0,2026-11-29T16:43:42
-7828678.0,Buffalo Bulls,Toledo Rockets,2026-12-05 00:00:00,,Mid-American,Mid-American,14.79,2026-11-29,23:00,catboost,20.0,2026-11-29T02:16:53
-8394289.0,UTSA Roadrunners,North Texas Mean Green,2026-12-05 00:00:00,,American Athletic,American Athletic,30.66,2026-11-29,23:00,catboost,36.0,2026-11-29T16:43:42
-8394291.0,Georgia Southern Eagles,Louisiana Tech Bulldogs,2026-12-04 00:00:00,,Sun Belt,Sun Belt,128.38,2026-11-29,23:00,catboost,138.0,2026-11-29T16:43:42
+7703872.0,Miami Hurricanes,Wake Forest Demon Deacons,2026-12-05 17:00:00,14.0,ACC,ACC,111.77,2026-11-30,16:00,catboost,114.0,2026-11-25T10:15:33
+8385132.0,Liberty Flames,Jacksonville State Gamecocks,2026-12-04 23:00:00,14.0,Conference USA,Conference USA,43.55,2026-11-30,22:00,catboost,43.0,2026-11-25T19:39:26
+8372818.0,Boise State Broncos,San Diego State Aztecs,2026-12-05 01:00:00,,Pac-12,Pac-12,40.94,2026-11-30,18:00,catboost,40.0,2026-11-28T09:54:45
+7615374.0,Georgia Bulldogs,Texas Longhorns,2026-12-05 21:00:00,14.0,SEC,SEC,177.1,2026-11-30,20:00,catboost,269.0,2026-11-30T05:56:10
+7615285.0,Utah Utes,Texas Tech Red Raiders,2026-12-05 01:00:00,,Big 12,Big 12,193.93,2026-12-02,12:00,catboost,185.0,2026-11-28T17:53:42
+7615371.0,UCLA Bruins,Indiana Hoosiers,2026-12-06 01:00:00,14.0,Big Ten,Big Ten,142.91,2026-12-01,00:00,catboost,152.0,2026-11-29T22:43:45
+7828678.0,Buffalo Bulls,Toledo Rockets,2026-12-05 17:00:00,14.0,Mid-American,Mid-American,19.12,2026-11-30,16:00,catboost,20.0,2026-11-29T02:16:53
+8394289.0,UTSA Roadrunners,North Texas Mean Green,2026-12-06 01:00:00,14.0,American Athletic,American Athletic,31.74,2026-12-01,00:00,catboost,36.0,2026-11-29T16:43:42
+8394291.0,Georgia Southern Eagles,Louisiana Tech Bulldogs,2026-12-05 00:00:00,,Sun Belt,Sun Belt,46.73,2026-11-30,17:00,catboost,56.0,2026-11-30T05:56:10
