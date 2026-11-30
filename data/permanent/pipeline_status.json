@@ -48,13 +48,13 @@
     "updated_at": "2026-11-29 19:03:22"
   },
   "predict_price": {
-    "detail": "61 predictions generated for 2026",
+    "detail": "40 predictions generated for 2026",
     "extra": {
-      "n_predicted": 61,
-      "n_skipped": 853
+      "n_predicted": 40,
+      "n_skipped": 875
     },
     "status": "success",
-    "updated_at": "2026-11-29 07:06:22"
+    "updated_at": "2026-11-29 19:17:49"
   },
   "weekly_report": {
     "detail": "Weekly report generated: reports\\weekly\\2026-11-25\\weekly_report_2026-11-25.md",
