@@ -35,6 +35,7 @@ _SRC_DIR = str(Path(__file__).resolve().parents[1])
 if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
+from utils.postseason import is_postseason_row as tcm_is_postseason_row  # noqa: E402
 from modeling.predict_price import (  # noqa: E402
     _load_snapshots,
     _observed_min_per_event,
@@ -145,6 +146,7 @@ def _score_games(anchors: pd.DataFrame, obs: pd.DataFrame, predict_fn, label: st
 def run_backtest_catboost() -> pd.DataFrame:
     print(f"[backtest:catboost] Loading {YEAR} snapshots …")
     df = _load_snapshots()
+    df = df[~tcm_is_postseason_row(df)].copy()  # postseason never modeled
     print(f"[backtest:catboost]   {len(df):,} rows, {df['event_id'].nunique():,} events")
     obs = _observed_min_per_event(df).set_index("event_id")
     anchors = _latest_row_per_event(df)

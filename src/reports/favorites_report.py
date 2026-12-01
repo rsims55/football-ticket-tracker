@@ -146,16 +146,22 @@ def build_report(favorites: list[dict], snaps: pd.DataFrame) -> str:
         if obs_min_row is not None and pd.notna(obs_min_row.get("date_collected")):
             obs_min_date = f" (on {pd.to_datetime(obs_min_row['date_collected']).strftime('%Y-%m-%d')})"
 
-        # Predicted floor
+        # Predicted floor -- not for postseason games: the model is trained on
+        # regular-season games only, so its numbers don't apply to them.
+        from utils.postseason import is_postseason_row
+        postseason = bool(is_postseason_row(ev).any())
         row_dict = latest.to_dict()
-        predicted = _predicted_floor(row_dict)
+        predicted = float("nan") if postseason else _predicted_floor(row_dict)
 
         def _fmt(v):
             return f"${v:,.2f}" if np.isfinite(v) else "—"
 
         lines.append(f"- **Current price:** {_fmt(today_price)}")
         lines.append(f"- **Lowest observed:** {_fmt(obs_min)}{obs_min_date}")
-        lines.append(f"- **Predicted floor:** {_fmt(predicted)}")
+        if postseason:
+            lines.append("- **Predicted floor:** n/a (postseason game — prices tracked only)")
+        else:
+            lines.append(f"- **Predicted floor:** {_fmt(predicted)}")
 
         if np.isfinite(today_price) and np.isfinite(predicted) and today_price <= predicted:
             lines.append("")

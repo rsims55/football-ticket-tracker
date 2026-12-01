@@ -26,9 +26,16 @@ for p in (SRC_DIR, PROJ_DIR):
         sys.path.insert(0, p)
 
 from utils.status import write_status
+from utils.postseason import (
+    current_season_year,
+    flag_postseason,
+    is_postseason_title,
+    season_has_remaining_games,
+)
 
 TIMEZONE = ZoneInfo("America/New_York")
-YEAR = int(os.getenv("SEASON_YEAR", datetime.now(TIMEZONE).year))
+# Jan/Feb belong to the previous season (bowls, CFP) -- see utils.postseason
+YEAR = int(os.getenv("SEASON_YEAR", current_season_year(datetime.now(TIMEZONE))))
 
 # ---------------------------
 # Output config (FORCE repo paths by default)
@@ -2145,8 +2152,12 @@ def log_price_snapshot():
     TMP_JSONL = os.path.join(DAILY_DIR, f"_tmp_tickpick_rows_{ts}.jsonl")
     TMP_CSV   = os.path.join(DAILY_DIR, f"_tmp_snapshots_{ts}.csv")
 
-    if now_et.month < 3 and not os.getenv("ALLOW_OFFSEASON_SCRAPE", "0") == "1":
-        msg = "Offseason: daily scraper disabled until March."
+    if (
+        now_et.month < 3
+        and not season_has_remaining_games(WEEKLY_SCHEDULE_PATH, now_et.replace(tzinfo=None))
+        and not os.getenv("ALLOW_OFFSEASON_SCRAPE", "0") == "1"
+    ):
+        msg = "Offseason: season's last game has been played; scraper disabled until March."
         _out(f"⏭️  {msg}")
         write_status("daily_snapshot", "skipped", msg, status_extra)
         return
@@ -2222,24 +2233,39 @@ def log_price_snapshot():
 
                 snap_chunk = _map_rows_to_snapshots(rows, now_et)
                 if not snap_chunk.empty:
+                    raw_post = snap_chunk["title"].map(is_postseason_title) if "title" in snap_chunk.columns else None
                     snap_chunk = _apply_title_and_alias_fixes(snap_chunk)
                     snap_chunk = _flag_postseason(snap_chunk)
+                    if raw_post is not None:
+                        snap_chunk["is_postseason"] = (
+                            snap_chunk["is_postseason"].astype(bool)
+                            | raw_post.reindex(snap_chunk.index).fillna(False).astype(bool)
+                        )
 
-                    # Keep only current-year games unless postseason
+                    # Keep only this season's games: calendar YEAR, plus Jan/Feb of
+                    # YEAR+1 (bowls/CFP), plus anything flagged postseason
                     if "date_local" in snap_chunk.columns:
-                        evt_year = pd.to_datetime(snap_chunk["date_local"], errors="coerce").dt.year
-                        keep_year = (evt_year == YEAR) | evt_year.isna()
+                        evt_dt = pd.to_datetime(snap_chunk["date_local"], errors="coerce")
+                        evt_year = evt_dt.dt.year
+                        keep_year = (
+                            (evt_year == YEAR)
+                            | ((evt_year == YEAR + 1) & (evt_dt.dt.month <= 2))
+                            | evt_year.isna()
+                        )
                         keep_post = snap_chunk.get("is_postseason", False).fillna(False)
                         snap_chunk = snap_chunk[keep_year | keep_post].copy()
 
-                    # Skip games after kickoff (if time is known)
+                    # Never collect a game after kickoff. Known time: compare to now.
+                    # Unknown time: drop once its date has passed (today's games are kept
+                    # here and caught by the startDateEastern check after enrichment).
                     if {"date_local", "time_local"}.issubset(snap_chunk.columns):
                         dt_str = snap_chunk["date_local"].astype(str).str.strip() + " " + snap_chunk["time_local"].astype(str).str.strip()
                         event_dt = pd.to_datetime(dt_str, errors="coerce")
-                        if event_dt.notna().any():
-                            event_dt = event_dt.dt.tz_localize(TIMEZONE, nonexistent="NaT", ambiguous="NaT")
-                            keep_future = event_dt.isna() | (event_dt >= now_et)
-                            snap_chunk = snap_chunk[keep_future].copy()
+                        event_dt = event_dt.dt.tz_localize(TIMEZONE, nonexistent="NaT", ambiguous="NaT")
+                        event_day = pd.to_datetime(snap_chunk["date_local"], errors="coerce").dt.date
+                        past_day = event_day.notna() & (event_day < now_et.date())
+                        keep_future = (event_dt.notna() & (event_dt >= now_et)) | (event_dt.isna() & ~past_day)
+                        snap_chunk = snap_chunk[keep_future].copy()
 
                     header = not csv_exists and not os.path.exists(TMP_CSV)
                     snap_chunk.to_csv(TMP_CSV, mode="a", header=header, index=False)
@@ -2305,10 +2331,13 @@ def log_price_snapshot():
         kickoff_et = kickoff_et.dt.tz_convert("America/New_York")
         mask_known = kickoff_et.notna()
         mask_future = kickoff_et >= now_et
+        # Unknown kickoff: still drop it once its date has passed -- no post-kickoff data.
+        game_day = pd.to_datetime(snap_all.get("date_local"), errors="coerce").dt.date
+        past_day = game_day.notna() & (game_day < now_et.date())
         snap_all = pd.concat(
             [
                 snap_all[mask_known & mask_future],
-                snap_all[~mask_known],
+                snap_all[~mask_known & ~past_day],
             ],
             ignore_index=True,
         )
@@ -2336,6 +2365,9 @@ def log_price_snapshot():
         combined = normalize_local_datetime(combined, overwrite=True)
         combined = canonicalize_snapshot_team_names(combined)
         combined = drop_tbd_rows(combined)
+        # Postseason flag over the whole season file, from the schedule (conference
+        # championships carry no title keyword) -- also fixes rows written earlier.
+        combined = flag_postseason(combined, WEEKLY_SCHEDULE_PATH)
         # backfill_kickoff_times_from_schedule and validate_and_fix_conferences are NOT
         # applied to `combined` here — they were already applied to snap_all above.
         # Applying them to the full historical combined dataset causes an OOM via
@@ -2347,6 +2379,7 @@ def log_price_snapshot():
         _df = combined
     else:
         _backup_file(SNAPSHOT_PATH, keep=7)
+        snap_all = flag_postseason(snap_all, WEEKLY_SCHEDULE_PATH)
         _write_csv_atomic(snap_all, SNAPSHOT_PATH)
         msg = f"Snapshot saved ({len(snap_all)} rows) to {SNAPSHOT_PATH}"
         _out(f"✅ {msg}")

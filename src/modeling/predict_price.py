@@ -24,6 +24,7 @@ if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
 from utils.status import write_status
+from utils.postseason import is_postseason_row as _shared_is_postseason_row
 
 # ---- Repo-locked paths ----
 def _find_repo_root(start: Path) -> Path:
@@ -56,11 +57,8 @@ def _write_atomic(df: pd.DataFrame, path: Path) -> None:
 
 
 def _is_postseason(df: pd.DataFrame) -> pd.Series:
-    if "is_postseason" in df.columns:
-        return df["is_postseason"].fillna(False).astype(bool)
-    if "title" in df.columns:
-        return df["title"].fillna("").str.contains(_POSTSEASON_RE)
-    return pd.Series(False, index=df.index)
+    # Shared definition (stored flag + title fallback) -- see utils/postseason.py
+    return _shared_is_postseason_row(df)
 
 
 def _infer_kickoff(row: dict) -> pd.Timestamp:

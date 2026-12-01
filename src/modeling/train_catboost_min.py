@@ -25,6 +25,7 @@ if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
 from utils.status import write_status
+from utils.postseason import is_postseason_row as _shared_is_postseason_row
 
 try:
     from catboost import CatBoostRegressor
@@ -290,11 +291,8 @@ def _ensure_event_id(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _is_postseason_row(df: pd.DataFrame) -> pd.Series:
-    if "is_postseason" in df.columns:
-        return df["is_postseason"].fillna(False).astype(bool)
-    if "title" in df.columns:
-        return df["title"].fillna("").astype(str).str.contains(POSTSEASON_RE, regex=True)
-    return pd.Series(False, index=df.index)
+    # Shared definition (stored flag + title fallback) -- see utils/postseason.py
+    return _shared_is_postseason_row(df)
 
 
 def _event_min_snapshot_ts(g: pd.DataFrame) -> pd.Timestamp:
@@ -381,6 +379,12 @@ def _build_targets(df: pd.DataFrame) -> pd.DataFrame:
     # Kickoff time features
     df["kickoff_hour"] = df["_kickoff_ts"].dt.hour.astype("float")
     df["kickoff_dayofweek"] = df["_kickoff_ts"].dt.dayofweek.astype("float")
+
+    # Post-kickoff snapshots are not ticket-buying prices (2025 data has ~400, 1-4h after
+    # kickoff). Drop them BEFORE the future-min targets are built: otherwise a post-kickoff
+    # dump price becomes the "future minimum" for every pre-kickoff row of that game.
+    # Unknown kickoff (NaN hours) is kept here and dropped by the later dropna.
+    df = df[~(df["hours_until_game"] <= 0)].copy()
 
     # Build targets per event_id using future snapshots (including current)
     df["lowest_price"] = pd.to_numeric(df["lowest_price"], errors="coerce")

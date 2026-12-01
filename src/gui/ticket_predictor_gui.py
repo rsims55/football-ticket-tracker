@@ -29,7 +29,9 @@ import numpy as np
 _THIS = Path(__file__).resolve()
 PROJ_DIR = _THIS.parents[2]  # .../repo root
 # Default to current year unless overridden via env var
-SEASON_YEAR = int(os.getenv("SEASON_YEAR", str(datetime.now(ZoneInfo("America/New_York")).year if ZoneInfo else datetime.now().year)))
+_NOW_ET = datetime.now(ZoneInfo("America/New_York")) if ZoneInfo else datetime.now()
+# Jan/Feb (bowls, CFP) belong to the previous season -- see utils/postseason.py
+SEASON_YEAR = int(os.getenv("SEASON_YEAR", str(_NOW_ET.year if _NOW_ET.month >= 3 else _NOW_ET.year - 1)))
 
 REPO_DATA_LOCK = os.getenv("REPO_DATA_LOCK", "1") == "1"
 ALLOW_ESCAPE   = os.getenv("REPO_ALLOW_NON_REPO_OUT", "0") == "1"
@@ -252,15 +254,15 @@ class TicketApp(QMainWindow):
         return dt
 
     def _is_postseason_row(self, df: pd.DataFrame) -> pd.Series:
-        if "is_postseason" in df.columns:
-            return df["is_postseason"].fillna(False).infer_objects(copy=False).astype(bool)
-        if "title" in df.columns:
-            return df["title"].fillna("").astype(str).str.contains(
-                r"\b(bowl|playoff|first round|quarterfinal|semifinal|final|championship|cfp)\b",
-                case=False,
-                regex=True,
-            )
-        return pd.Series(False, index=df.index)
+        # Shared definition (stored flag + title fallback) -- see utils/postseason.py
+        from utils.postseason import is_postseason_row
+        return is_postseason_row(df)
+
+    def _row_is_postseason(self, row: dict) -> bool:
+        try:
+            return bool(self._is_postseason_row(pd.DataFrame([row])).iloc[0])
+        except Exception:
+            return False
 
     def _confidence_label(self, row: dict) -> str:
         # Simple heuristic based on feature completeness and time to game.
@@ -320,7 +322,8 @@ class TicketApp(QMainWindow):
             snaps = snaps.rename(columns={"home_team_guess": "homeTeam"})
         if "awayTeam" not in snaps.columns and "away_team_guess" in snaps.columns:
             snaps = snaps.rename(columns={"away_team_guess": "awayTeam"})
-        snaps = snaps[~self._is_postseason_row(snaps)].copy()
+        # Postseason games stay in: shown with prices only, no prediction (see
+        # render_postseason). The model itself never trains on them.
         # Date filter only needed when loading the all-years combined file.
         # The year-specific file is already scoped to this season.
         if needs_date_filter and "date_local" in snaps.columns:
@@ -391,7 +394,6 @@ class TicketApp(QMainWindow):
                 merged[tcol] = pd.NA
         if "predicted_lowest_price" not in merged.columns and "predicted_lowest_price_num" in merged.columns:
             merged["predicted_lowest_price"] = pd.to_numeric(merged["predicted_lowest_price_num"], errors="coerce")
-        merged = merged[~self._is_postseason_row(merged)].copy()
         return merged
 
     def _build_kickoff_lookup(self):
@@ -1042,6 +1044,11 @@ class TicketApp(QMainWindow):
                 self.render_past_lowest(self.current_event_id, kickoff, row)
                 return
 
+            if self._row_is_postseason(row):
+                # Conf. championship / bowl / CFP: prices only, no model output
+                self.render_postseason(self.current_event_id, row)
+                return
+
             # Build trajectory via model (natural timestamps; no snapping)
             self.traj_times, self.traj_prices, self.traj_obs_min, warn = self.build_trajectory(row)
             self.traj_range = self._predicted_range(row)
@@ -1115,7 +1122,8 @@ class TicketApp(QMainWindow):
         self.details_label.setHtml(self._details_html(row, "—", predicted_min_price, pd.NaT))
 
     def _details_html(self, row, forecast_min_text: str, predicted_min_price=np.nan,
-                       predicted_min_time=pd.NaT, concluded: bool = False) -> str:
+                       predicted_min_time=pd.NaT, concluded: bool = False,
+                       postseason: bool = False) -> str:
         game_dt = self._to_eastern(row["startDateEastern"])
         stadium = row.get("stadium", "Unknown Venue")
         kickoff = self._format_kickoff(row)
@@ -1158,7 +1166,7 @@ class TicketApp(QMainWindow):
         # when there is one, so the warning matches what's actually displayed).
         # Doesn't apply to a concluded game -- there's no "prediction" to have beaten.
         warn_html = ""
-        if not concluded:
+        if not concluded and not postseason:
             try:
                 floor_for_warning = best_bucket["price_low"] if best_bucket else predicted_price
                 if float(observed_price) < float(floor_for_warning):
@@ -1178,7 +1186,11 @@ class TicketApp(QMainWindow):
         # data yet". Say that plainly instead.
         no_price_data = pd.isna(current_price) and pd.isna(observed_price)
 
-        if concluded:
+        if postseason and not concluded:
+            floor_color = "#888"
+            floor_html = "🏈 Postseason game &mdash; prices tracked only, no prediction"
+            buy_window_html = ""
+        elif concluded:
             floor_color = "#2e7d32"
             floor_html = f"🏁 Game Concluded &mdash; Final Lowest Price: {self._fmt_money(observed_price)}"
             buy_window_html = ""
@@ -1453,6 +1465,16 @@ class TicketApp(QMainWindow):
 
         self.render_chart(event_id, reuse_axes=False)
         self.details_label.setHtml(self._details_html(row, forecast_min_text="—", concluded=True))
+
+    def render_postseason(self, event_id, row: dict):
+        """Upcoming postseason game: real price history only. The model is trained
+        on regular-season games, so no floor/range/buy window is shown."""
+        observed_price, _obs_ts = self._observed_lowest(event_id, row=row, cutoff_dt=None)
+        self.traj_times, self.traj_prices, self.traj_range = [], [], {}
+        self.traj_obs_min = observed_price
+        self.countdown_label.setText("")
+        self.render_chart(event_id, reuse_axes=False)
+        self.details_label.setHtml(self._details_html(row, forecast_min_text="—", postseason=True))
 
     def _observed_from_snapshots(self, event_id, cutoff_dt=None):
         try:

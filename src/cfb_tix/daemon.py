@@ -535,6 +535,12 @@ def _child_env_for_repo(paths: Paths) -> dict:
     env.setdefault("REPO_ALLOW_NON_REPO_OUT", "0")
     # Full run by default — override with DAILY_TEST_MODE=1 for 3-team test runs
     env.setdefault("DAILY_TEST_MODE", "0")
+    # Season year for every child script: Jan/Feb (bowls, CFP title game) belong to
+    # the previous season. Without this, scripts default to the calendar year and
+    # would roll to next season's (nonexistent) schedule on Jan 1.
+    # Same rule as utils.postseason.current_season_year.
+    _now = datetime.datetime.now()
+    env.setdefault("SEASON_YEAR", str(_now.year if _now.month >= 3 else _now.year - 1))
     # Force UTF-8 output on Windows (prevents crashes from emoji in print statements)
     env["PYTHONUTF8"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"

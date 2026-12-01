@@ -22,6 +22,9 @@ import pandas as pd
 import numpy as np
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # src/ for utils
+from utils.postseason import is_postseason_row  # noqa: E402
+
 # -----------------------------
 # Repo-locked paths (runs from anywhere)
 # -----------------------------
@@ -128,6 +131,15 @@ def evaluate_predictions():
     if "event_id" not in snap_df.columns:
         print("❌ 'event_id' missing from snapshots; cannot evaluate reliably.")
         return
+
+    # Postseason games (conf. championships, bowls, CFP) are scraped but never
+    # scored -- predictions made before they were flagged would skew accuracy.
+    post_ids = set(snap_df.loc[is_postseason_row(snap_df), "event_id"].dropna())
+    if post_ids:
+        before = len(pred_df)
+        pred_df = pred_df[~pred_df["event_id"].isin(post_ids)].copy()
+        snap_df = snap_df[~snap_df["event_id"].isin(post_ids)].copy()
+        print(f"  Excluding {len(post_ids)} postseason event(s) ({before - len(pred_df)} prediction rows).")
 
     # Parse game start (ET). Use supplied startDateEastern where present.
     pred_df["startDateEastern"] = pd.to_datetime(pred_df.get("startDateEastern"), errors="coerce")
