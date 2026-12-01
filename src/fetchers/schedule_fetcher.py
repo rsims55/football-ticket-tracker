@@ -155,7 +155,12 @@ def _load_win_loss_records(year: int) -> dict[tuple[str, int], tuple[float, floa
 
     # Collect all (team, week) pairs that appear in the schedule so we can
     # compute pre-week cumulative records.
-    all_weeks = sorted(long_df["week"].unique())
+    # Cover every week a schedule row can carry -- including weeks with NO completed
+    # games yet (the upcoming week, postseason week 17). Previously only weeks that
+    # already had a finished game got a key, so when the weekly update ran on a Monday
+    # every upcoming game's record came back NaN (2026 snapshots: ~4% filled).
+    max_week = max(int(long_df["week"].max()), 17) + 1
+    all_weeks = list(range(0, max_week + 1))
     all_teams = long_df["team"].unique()
 
     result: dict[tuple[str, int], tuple[float, float]] = {}

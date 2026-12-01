@@ -1522,10 +1522,20 @@ def _compute_prev_point_diff_by_week(sched: pd.DataFrame) -> pd.DataFrame:
     home_prev = team_games[["id", "team", "prev_point_diff"]].rename(columns={"prev_point_diff": "home_last_point_diff"})
     away_prev = team_games[["id", "team", "prev_point_diff"]].rename(columns={"prev_point_diff": "away_last_point_diff"})
 
+    # The weekly schedule is future-only in season (no scores), so this recomputation is
+    # all-NaN; keep the values weekly_update already wrote instead of wiping them.
+    prior = df[["id", "homeTeam", "awayTeam"]].copy()
+    for c in ("home_last_point_diff", "away_last_point_diff"):
+        prior[c] = pd.to_numeric(df[c], errors="coerce") if c in df.columns else float("nan")
+    prior = prior.drop_duplicates(subset=["id", "homeTeam", "awayTeam"]).rename(
+        columns={"home_last_point_diff": "_h_prior", "away_last_point_diff": "_a_prior"})
     df = df.drop(columns=["home_last_point_diff", "away_last_point_diff"], errors="ignore")
     df = df.merge(home_prev, left_on=["id", "homeTeam"], right_on=["id", "team"], how="left").drop(columns=["team"])
     df = df.merge(away_prev, left_on=["id", "awayTeam"], right_on=["id", "team"], how="left").drop(columns=["team"])
-    return df
+    df = df.merge(prior, on=["id", "homeTeam", "awayTeam"], how="left")
+    df["home_last_point_diff"] = df["home_last_point_diff"].fillna(df["_h_prior"])
+    df["away_last_point_diff"] = df["away_last_point_diff"].fillna(df["_a_prior"])
+    return df.drop(columns=["_h_prior", "_a_prior"])
 
 
 def normalize_local_datetime(

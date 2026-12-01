@@ -300,6 +300,14 @@ def _apply_prev_game_point_diff(schedule_df: pd.DataFrame) -> pd.DataFrame:
         columns={"prev_point_diff": "away_last_point_diff"}
     )
 
+    # The fetched schedule is future-only (no scores), so the recomputation above is
+    # all-NaN in season. Keep the fetcher's values (team's most recent completed game,
+    # from completed_games_<year>.csv) wherever the recomputation has nothing --
+    # previously this step wiped them, leaving 2026 snapshots with no point diffs.
+    prior = schedule_df[["id", "homeTeam", "awayTeam"]].copy()
+    for c in ("home_last_point_diff", "away_last_point_diff"):
+        prior[c] = pd.to_numeric(schedule_df[c], errors="coerce") if c in schedule_df.columns else float("nan")
+    prior = prior.drop_duplicates(subset=["id", "homeTeam", "awayTeam"])
     schedule_df = schedule_df.drop(columns=["home_last_point_diff", "away_last_point_diff"], errors="ignore")
     schedule_df = schedule_df.merge(
         home_prev, left_on=["id", "homeTeam"], right_on=["id", "team"], how="left"
@@ -307,7 +315,13 @@ def _apply_prev_game_point_diff(schedule_df: pd.DataFrame) -> pd.DataFrame:
     schedule_df = schedule_df.merge(
         away_prev, left_on=["id", "awayTeam"], right_on=["id", "team"], how="left"
     ).drop(columns=["team"])
-    schedule_df = schedule_df.drop(columns=["game_datetime"], errors="ignore")
+    schedule_df = schedule_df.merge(
+        prior.rename(columns={"home_last_point_diff": "_h_prior", "away_last_point_diff": "_a_prior"}),
+        on=["id", "homeTeam", "awayTeam"], how="left",
+    )
+    schedule_df["home_last_point_diff"] = schedule_df["home_last_point_diff"].fillna(schedule_df["_h_prior"])
+    schedule_df["away_last_point_diff"] = schedule_df["away_last_point_diff"].fillna(schedule_df["_a_prior"])
+    schedule_df = schedule_df.drop(columns=["game_datetime", "_h_prior", "_a_prior"], errors="ignore")
     return schedule_df
 
 
