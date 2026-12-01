@@ -1,11 +1,2 @@
 event_id,homeTeam,awayTeam,startDateEastern,week,homeConference,awayConference,predicted_lowest_price,optimal_purchase_date,optimal_purchase_time,optimal_source,observed_lowest_price_num,observed_lowest_dt
-7636266.0,Navy Midshipmen,Army West Point Black Knights,2026-12-12 20:00:00,15.0,American Athletic,FBS Independents,135.4,2026-11-30,13:00,catboost,53.0,2026-11-20T13:59:43
-7703872.0,Miami Hurricanes,Wake Forest Demon Deacons,2026-12-05 17:00:00,14.0,ACC,ACC,111.77,2026-11-30,16:00,catboost,114.0,2026-11-25T10:15:33
-8385132.0,Liberty Flames,Jacksonville State Gamecocks,2026-12-04 23:00:00,14.0,Conference USA,Conference USA,43.55,2026-11-30,22:00,catboost,43.0,2026-11-25T19:39:26
-8372818.0,Boise State Broncos,San Diego State Aztecs,2026-12-05 01:00:00,,Pac-12,Pac-12,40.94,2026-11-30,18:00,catboost,40.0,2026-11-28T09:54:45
-7615374.0,Georgia Bulldogs,Texas Longhorns,2026-12-05 21:00:00,14.0,SEC,SEC,177.1,2026-11-30,20:00,catboost,269.0,2026-11-30T05:56:10
-7615285.0,Utah Utes,Texas Tech Red Raiders,2026-12-05 01:00:00,,Big 12,Big 12,193.93,2026-12-02,12:00,catboost,185.0,2026-11-28T17:53:42
-7615371.0,UCLA Bruins,Indiana Hoosiers,2026-12-06 01:00:00,14.0,Big Ten,Big Ten,142.91,2026-12-01,00:00,catboost,152.0,2026-11-29T22:43:45
-7828678.0,Buffalo Bulls,Toledo Rockets,2026-12-05 17:00:00,14.0,Mid-American,Mid-American,19.12,2026-11-30,16:00,catboost,20.0,2026-11-29T02:16:53
-8394289.0,UTSA Roadrunners,North Texas Mean Green,2026-12-06 01:00:00,14.0,American Athletic,American Athletic,31.74,2026-12-01,00:00,catboost,36.0,2026-11-29T16:43:42
-8394291.0,Georgia Southern Eagles,Louisiana Tech Bulldogs,2026-12-05 00:00:00,,Sun Belt,Sun Belt,46.73,2026-11-30,17:00,catboost,56.0,2026-11-30T05:56:10
+7636266.0,Navy Midshipmen,Army West Point Black Knights,2026-12-12 20:00:00,15.0,American Athletic,FBS Independents,145.03,2026-12-01,19:00,catboost,53.0,2026-11-20T13:59:43
