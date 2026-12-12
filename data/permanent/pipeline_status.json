@@ -1,16 +1,16 @@
 {
   "daily_snapshot": {
-    "detail": "Snapshot appended (9 new rows). Total now: 980839",
+    "detail": "Snapshot appended (74 new rows). Total now: 980877",
     "extra": {
-      "events_total": 10,
-      "rows_new": 9,
-      "rows_total": 980839,
+      "events_total": 88,
+      "rows_new": 74,
+      "rows_total": 980877,
       "scraped_fail": 0,
-      "scraped_ok": 12,
-      "started_at": "2026-12-11 17:11:26"
+      "scraped_ok": 132,
+      "started_at": "2026-12-11 19:04:24"
     },
     "status": "success",
-    "updated_at": "2026-12-11 17:29:09"
+    "updated_at": "2026-12-11 19:52:58"
   },
   "health_check": {
     "detail": "Health check passed",
