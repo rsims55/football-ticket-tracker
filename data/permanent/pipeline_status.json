@@ -1,16 +1,16 @@
 {
   "daily_snapshot": {
-    "detail": "Snapshot appended (11 new rows). Total now: 980933",
+    "detail": "Snapshot appended (74 new rows). Total now: 980971",
     "extra": {
-      "events_total": 14,
-      "rows_new": 11,
-      "rows_total": 980933,
+      "events_total": 88,
+      "rows_new": 74,
+      "rows_total": 980971,
       "scraped_fail": 0,
-      "scraped_ok": 14,
-      "started_at": "2026-12-12 02:31:42"
+      "scraped_ok": 132,
+      "started_at": "2026-12-12 06:10:47"
     },
     "status": "success",
-    "updated_at": "2026-12-12 02:49:44"
+    "updated_at": "2026-12-12 06:59:05"
   },
   "health_check": {
     "detail": "Health check passed",
@@ -28,24 +28,24 @@
   "model_train": {
     "detail": "CatBoost training complete for 2026",
     "extra": {
-      "gap_pct_mae": 0.20782646173744243,
-      "gap_pct_rmse": 0.24807871633525758,
-      "gap_pct_within_0p05": 0.13394809670513289,
-      "n_test_price": 478775.0,
+      "gap_pct_mae": 0.2035559055414405,
+      "gap_pct_rmse": 0.2419337602203543,
+      "gap_pct_within_0p05": 0.1391056435105894,
+      "n_test_price": 478780.0,
       "n_train_price": 427415.0,
-      "price_mae": 13.45972226740598,
-      "price_mae_$0\u201320": 8.509794367655553,
-      "price_mae_$100\u2013200": 47.44189936062978,
+      "price_mae": 13.086825702902573,
+      "price_mae_$0\u201320": 8.228312981337465,
+      "price_mae_$100\u2013200": 40.587088395151056,
       "price_mae_$200\u2013inf": NaN,
-      "price_mae_$20\u201350": 12.692103754996777,
-      "price_mae_$50\u2013100": 32.68806850101178,
-      "price_rmse": 30.068136412605792,
-      "price_within_5pct": 0.07359615685864968,
-      "rows_total_used": 1061194.0,
+      "price_mae_$20\u201350": 13.458718419060283,
+      "price_mae_$50\u2013100": 32.179744093137195,
+      "price_rmse": 28.13566006833015,
+      "price_within_5pct": 0.07480471197627303,
+      "rows_total_used": 1061199.0,
       "year": 2026.0
     },
     "status": "success",
-    "updated_at": "2026-12-11 19:03:26"
+    "updated_at": "2026-12-12 07:02:52"
   },
   "predict_price": {
     "detail": "1 predictions generated for 2026",
