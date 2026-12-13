@@ -28,24 +28,24 @@
   "model_train": {
     "detail": "CatBoost training complete for 2026",
     "extra": {
-      "gap_pct_mae": 0.20787984786323763,
-      "gap_pct_rmse": 0.24812327979988544,
-      "gap_pct_within_0p05": 0.13387846319329136,
+      "gap_pct_mae": 0.20362075832726506,
+      "gap_pct_rmse": 0.24200992091585252,
+      "gap_pct_within_0p05": 0.13907077289388764,
       "n_test_price": 478785.0,
       "n_train_price": 427415.0,
-      "price_mae": 13.46751293226481,
-      "price_mae_$0\u201320": 8.509794367655553,
-      "price_mae_$100\u2013200": 47.44189936062978,
+      "price_mae": 13.09584742091141,
+      "price_mae_$0\u201320": 8.228312981337465,
+      "price_mae_$100\u2013200": 40.595270011766665,
       "price_mae_$200\u2013inf": NaN,
-      "price_mae_$20\u201350": 12.692103754996777,
-      "price_mae_$50\u2013100": 32.771838391428986,
-      "price_rmse": 30.075674814381205,
-      "price_within_5pct": 0.07355075869127062,
+      "price_mae_$20\u201350": 13.458718419060283,
+      "price_mae_$50\u2013100": 32.27634036183157,
+      "price_rmse": 28.148511827265896,
+      "price_within_5pct": 0.07477677872113787,
       "rows_total_used": 1061204.0,
       "year": 2026.0
     },
     "status": "success",
-    "updated_at": "2026-12-12 19:03:54"
+    "updated_at": "2026-12-13 07:02:32"
   },
   "predict_price": {
     "detail": "1 predictions generated for 2026",
