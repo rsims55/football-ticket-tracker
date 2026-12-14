@@ -48,13 +48,10 @@
     "updated_at": "2026-12-14 07:02:40"
   },
   "predict_price": {
-    "detail": "1 predictions generated for 2026",
-    "extra": {
-      "n_predicted": 1,
-      "n_skipped": 905
-    },
-    "status": "success",
-    "updated_at": "2026-12-13 19:16:56"
+    "detail": "No predictions generated \u2014 no upcoming games with price data.",
+    "extra": {},
+    "status": "failed",
+    "updated_at": "2026-12-14 07:17:01"
   },
   "weekly_report": {
     "detail": "Weekly report generated: reports\\weekly\\2026-12-07\\weekly_report_2026-12-07.md",
