@@ -51,7 +51,7 @@
     "detail": "No predictions generated \u2014 no upcoming games with price data.",
     "extra": {},
     "status": "failed",
-    "updated_at": "2026-12-17 07:12:58"
+    "updated_at": "2026-12-17 19:17:59"
   },
   "weekly_report": {
     "detail": "Weekly report generated: reports\\weekly\\2026-12-14\\weekly_report_2026-12-14.md",
