@@ -65,10 +65,10 @@
     "detail": "Weekly update complete for 2026",
     "extra": {
       "output": "C:\\Users\\randi\\OneDrive - Clemson University\\Desktop\\Randi Folders\\Personal\\Football Ticket Tracker\\cfb-ticket-tracker\\data\\weekly\\full_2026_schedule.csv",
-      "rows": 38,
+      "rows": 35,
       "year": 2026
     },
     "status": "success",
-    "updated_at": "2026-12-16 05:31:26"
+    "updated_at": "2026-12-21 05:31:23"
   }
 }
