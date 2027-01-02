@@ -51,7 +51,7 @@
     "detail": "'event_id' is both an index level and a column label, which is ambiguous.",
     "extra": {},
     "status": "failed",
-    "updated_at": "2027-01-01 07:14:09"
+    "updated_at": "2027-01-01 19:15:10"
   },
   "weekly_report": {
     "detail": "Weekly report generated: reports\\weekly\\2026-12-28\\weekly_report_2026-12-28.md",
